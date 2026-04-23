@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIUMUYU | 2025 Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap');
+
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --accent-color: #00ff41;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', "PingFang SC", "Microsoft YaHei", sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        #cursor {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+        }
+        #cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.2s ease, width 0.3s, height 0.3s;
+        }
+
+        nav {
+            transition: all 0.4s ease;
+            z-index: 100;
+        }
+        nav.scrolled {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 12vw, 10rem);
+            font-weight: 900;
+            line-height: 0.85;
+            letter-spacing: -0.05em;
+        }
+        .hero-tag {
+            font-size: clamp(1rem, 3vw, 2.5rem);
+            color: var(--accent-color);
+            font-weight: 900;
+        }
+
+        .section-padding {
+            padding: 140px 8%;
+        }
+
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            aspect-ratio: 4 / 3;
+            background: #111;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: none; /* 确保跟随自定义光标 */
+        }
+        .project-card:hover {
+            transform: translateY(-10px);
+        }
+        .project-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+            transition: 0.6s;
+        }
+        .project-card:hover img {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 3rem;
+            letter-spacing: -0.02em;
+        }
+        .section-title span {
+            opacity: 0.2;
+            font-weight: 300;
+            margin-left: 1rem;
+            font-family: serif;
+            font-style: italic;
+        }
+
+        /* 关于个人网格 — 还原原始三列布局 */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr 1.2fr;
+            gap: 24px;
+            height: 65vh;
+        }
+        .about-item {
+            background: #0a0a0a;
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+        .about-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: 0.8s;
+        }
+        .about-item:hover img {
+            filter: grayscale(0%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.2, 0.6, 0.2, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .click-effect {
+            position: absolute;
+            border: 1px solid var(--accent-color);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: ripple 0.6s linear forwards;
+            z-index: 10000;
+        }
+        @keyframes ripple {
+            0% { width: 0; height: 0; opacity: 1; transform: translate(-50%, -50%); }
+            100% { width: 100px; height: 100px; opacity: 0; transform: translate(-50%, -50%); }
+        }
+
+        /* 作品弹窗样式 */
+        #project-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: none; /* 初始隐藏 */
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+        #project-modal.active {
+            display: block;
+            opacity: 1;
+        }
+        .modal-content {
+            max-width: 1000px;
+            margin: 80px auto;
+            padding: 0 20px;
+            position: relative;
+        }
+        .modal-close {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            z-index: 2001;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+        .modal-close:hover {
+            opacity: 1;
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 1024px) {
+            .about-grid { grid-template-columns: 1fr; height: auto; }
+            .about-item { height: 400px; }
+            .modal-close { top: 20px; right: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+
+    <nav class="fixed top-0 left-0 w-full py-10 px-[8%] flex justify-between items-end transition-all duration-500">
+        <div class="text-2xl font-black tracking-tighter">LM.</div>
+        <div class="hidden md:flex space-x-12 text-[10px] uppercase tracking-[0.3em] opacity-40">
+            <a href="#hero" class="hover:opacity-100 transition">Index</a>
+            <a href="#experience" class="hover:opacity-100 transition">Experience</a>
+            <a href="#work" class="hover:opacity-100 transition">Portfolio</a>
+            <a href="#about" class="hover:opacity-100 transition">About</a>
+            <a href="#contact" class="hover:opacity-100 transition">Contact</a>
+        </div>
+    </nav>
+
+    <!-- 1. 封面页 (Hero) -->
+    <section id="hero" class="min-h-screen flex flex-col justify-center px-[8%] pt-20 relative overflow-hidden">
+        <div class="reveal relative z-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+                <div class="font-mono text-xs opacity-40 tracking-widest uppercase mb-4 md:mb-0">
+                    Portfolio / 2025 Edition<br>Anhui, China
+                </div>
+                <div class="text-right font-mono text-xs opacity-40 tracking-widest uppercase">
+                    UI & UX Designer<br>Front-end Explorer
+                </div>
+            </div>
+
+            <div class="relative">
+                <h1 class="hero-title uppercase">HELLO,</h1>
+                <h1 class="hero-title uppercase flex items-center">
+                    I'M <span class="ml-4 md:ml-10 text-outline" style="-webkit-text-stroke: 1px white; color: transparent;">LIUMUYU</span>
+                </h1>
+                <div class="mt-4 flex flex-wrap items-center gap-4">
+                    <span class="hero-tag">( 不止于设计 )</span>
+                    <span class="bg-white text-black px-4 py-1 text-sm font-bold rounded-full">2025 DESIGN / UI&UX</span>
+                </div>
+            </div>
+
+            <p class="text-xl md:text-3xl mt-12 font-light max-w-3xl leading-snug opacity-60">
+                一名专注产品体验和前沿探索的设计师
+            </p>
+        </div>
+
+        <div class="absolute -bottom-10 right-0 text-[20vw] font-black opacity-[0.02] pointer-events-none select-none">
+            _2025
+        </div>
+    </section>
+
+    <!-- 2. 个人经历 (Experience) -->
+    <section id="experience" class="section-padding border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="reveal">
+                <h2 class="section-title">个人经历<span>/ Experience</span></h2>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-16">
+                <div class="lg:col-span-4 reveal">
+                    <div class="sticky top-40">
+                        <div class="mb-12">
+                            <h3 class="text-xs uppercase tracking-widest mb-4" style="color:var(--accent-color)">Education</h3>
+                            <p class="text-2xl font-bold">福州大学 (211)</p>
+                            <p class="opacity-50 mt-2">产品设计专业 · 2026毕业</p>
+                        </div>
+                        <div class="h-[1px] w-20 bg-white/20"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <!-- 京东 -->
+                    <div class="mb-24 reveal">
+                        <div class="flex flex-col md:flex-row justify-between items-start mb-8 gap-4">
+                            <div>
+                                <h3 class="text-3xl font-bold italic">JD.com 京东</h3>
+                                <p class="mt-1" style="color:var(--accent-color)">产品体验设计师</p>
+                            </div>
+                            <span class="font-mono opacity-40 text-sm">2025.08 - 2025.11</span>
+                        </div>
+                        <p class="text-lg opacity-70 mb-10 leading-relaxed max-w-2xl">
+                            在京东主站体验设计部参与京东超市全链路视觉设计工作，从需求对接、方案设计到上线迭代全流程跟进，完成设计需求50+。
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-10">
+                            <div class="group">
+                                <div class="w-8 h-[1px] mb-4 group-hover:w-full transition-all duration-500" style="background-color:var(--accent-color)"></div>
+                                <h4 class="font-bold mb-3 uppercase tracking-tighter">01. 区域频道视觉</h4>
+                                <p class="text-sm opacity-50 leading-relaxed text-justify">负责整体头部图片输出，使用AIGC设计提效并输出完整工作流；推进2.0色彩迭代与整体体验优化。</p>
+                            </div>
+                            <div class="group">
+                                <div class="w-8 h-[1px] mb-4 group-hover:w-full transition-all duration-500" style="background-color:var(--accent-color)"></div>
+                                <h4 class="font-bold mb-3 uppercase tracking-tighter">02. 优惠好券视觉迭代</h4>
+                                <p class="text-sm opacity-50 leading-relaxed text-justify">制定整体设计方案并落地，独立负责双十一页面换肤，方案在组内讨论中得到采纳。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 美团 -->
+                    <div class="reveal">
+                        <div class="flex flex-col md:flex-row justify-between items-start mb-8 gap-4">
+                            <div>
+                                <h3 class="text-3xl font-bold italic">Meituan 美团</h3>
+                                <p class="mt-1" style="color:var(--accent-color)">产品体验设计师</p>
+                            </div>
+                            <span class="font-mono opacity-40 text-sm">2025.01 - 2025.04</span>
+                        </div>
+                        <div class="group">
+                            <div class="w-8 h-[1px] mb-4 group-hover:w-full transition-all duration-500" style="background-color:var(--accent-color)"></div>
+                            <h4 class="font-bold mb-3 uppercase tracking-tighter">01. 串点线路项目</h4>
+                            <p class="text-sm opacity-50 leading-relaxed max-w-xl">负责快驴进货串点线路从策略到执行的全流程工作，从0到1搭建上线；参与多端项目设计规范制定。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 作品目录 (Work) -->
+    <section id="work" class="section-padding">
+        <div class="reveal">
+            <h2 class="section-title">作品目录<span>/ Selected Works</span></h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <!-- 作品 1 -->
+            <div class="reveal">
+                <div class="project-card mb-8" onclick="openModal('https://img.cdn1.vip/i/69de513749761_1776177463.webp')">
+                    <img src="https://img.cdn1.vip/i/69de04ba423b4_1776157882.webp" alt="Work 1">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-2xl font-bold tracking-tight">京东区域频道设计</h3>
+                        <p class="opacity-40 text-sm mt-2 font-mono uppercase">Visual / AIGC / 2025</p>
+                    </div>
+                    <div class="w-10 h-10 border border-white/20 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition cursor-pointer" onclick="openModal('https://img.cdn1.vip/i/69de513749761_1776177463.webp')">→</div>
+                </div>
+            </div>
+
+            <!-- 作品 2 -->
+            <div class="reveal" style="transition-delay: 0.1s">
+                <div class="project-card mb-8" onclick="openModal('https://img.cdn1.vip/i/69de54688b4fd_1776178280.webp')">
+                    <img src="https://img.cdn1.vip/i/69de48773eb0d_1776175223.webp" alt="Work 2">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-2xl font-bold tracking-tight">京东优惠好券迭代</h3>
+                        <p class="opacity-40 text-sm mt-2 font-mono uppercase">System / UI / 2025</p>
+                    </div>
+                    <div class="w-10 h-10 border border-white/20 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition cursor-pointer" onclick="openModal('https://img.cdn1.vip/i/69de54688b4fd_1776178280.webp')">→</div>
+                </div>
+            </div>
+
+            <!-- 作品 3 -->
+            <div class="reveal" style="transition-delay: 0.2s">
+                <div class="project-card mb-8" onclick="openModal('https://img.cdn1.vip/i/69de4dadd472b_1776176557.webp')">
+                    <img src="https://img.cdn1.vip/i/69de48a794fb0_1776175271.webp" alt="Work 3">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="text-2xl font-bold tracking-tight">美团实习汇总</h3>
+                        <p class="opacity-40 text-sm mt-2 font-mono uppercase">UX / Strategy / 2024</p>
+                    </div>
+                    <div class="w-10 h-10 border border-white/20 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition cursor-pointer" onclick="openModal('https://img.cdn1.vip/i/69de4dadd472b_1776176557.webp')">→</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 关于个人 (About) — 还原为原始三列网格 -->
+    <section id="about" class="section-padding bg-[#050505]">
+        <div class="reveal">
+            <h2 class="section-title">关于个人<span>/ Lifestyle</span></h2>
+        </div>
+
+        <div class="about-grid mb-12 reveal">
+            <!-- 左：活动 -->
+            <div class="about-item group">
+                <div class="absolute inset-0 z-10 p-6 flex flex-col justify-end bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition">
+                    <p class="text-xs tracking-widest uppercase mb-2">Activities</p>
+                    <h4 class="font-bold">独立组织 100+ 人线下活动</h4>
+                </div>
+                <img src="https://img.cdn1.vip/i/69de4adcb6ac9_1776175836.webp" alt="Activity">
+            </div>
+
+            <!-- 中：上下两格 -->
+            <div class="flex flex-col gap-6">
+                <div class="about-item flex-1">
+                    <img src="https://img.cdn1.vip/i/69de4acdeea67_1776175821.webp" alt="Travel">
+                </div>
+                <div class="about-item flex-1 group relative overflow-hidden">
+                    <div class="absolute inset-0 z-10 p-4 flex flex-col justify-end bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                        <p class="text-[10px] tracking-widest uppercase mb-1">Daily Life</p>
+                        <h4 class="text-sm font-bold">热爱生活中的每一个瞬间</h4>
+                    </div>
+                    <img src="https://img.cdn1.vip/i/69de4aca78cb3_1776175818.webp"
+                         alt="Life"
+                         class="w-full h-full object-cover block transition-transform duration-700 group-hover:scale-110">
+                </div>
+            </div>
+
+            <!-- 右：旅行 -->
+            <div class="about-item group">
+                <div class="absolute inset-0 z-10 p-6 flex flex-col justify-end bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition">
+                    <p class="text-xs tracking-widest uppercase mb-2">Exploration</p>
+                    <h4 class="font-bold">独立规划跨国/跨城行程</h4>
+                </div>
+                <img src="https://img.cdn1.vip/i/69de4ad923499_1776175833.webp" alt="Journey">
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-12 reveal">
+            <div class="bg-white/5 p-10 rounded-[30px] border border-white/5">
+                <h4 class="text-2xl font-bold mb-6 italic">为爱好，一起相聚</h4>
+                <p class="opacity-50 text-sm leading-relaxed">
+                    独立组织策划多场活动，单场覆盖100+人。全流程实施，从前期宣发、中期主持到后期运营，实现正盈利。
+                </p>
+            </div>
+            <div class="bg-white/5 p-10 rounded-[30px] border border-white/5">
+                <h4 class="text-2xl font-bold mb-6 italic">旅行是一场巨大的相遇</h4>
+                <p class="opacity-50 text-sm leading-relaxed">
+                    独立规划多次跨城/跨国行程，擅长制定详细行程方案并灵活应对突发状况。在旅途中获取设计的灵感与生活的温度。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 结束页 (Contact) -->
+    <section id="contact" class="min-h-screen flex flex-col justify-center items-center text-center px-[8%]">
+        <div class="reveal">
+            <h2 class="hero-title opacity-[0.03] mb-[-3rem] md:mb-[-5rem] select-none">GET IN TOUCH</h2>
+            <div class="relative z-10">
+                <p class="text-3xl md:text-6xl font-black mb-8 tracking-tighter uppercase">期待联系！</p>
+                <a href="mailto:2412919335@qq.com"
+                   class="text-xl md:text-3xl font-light transition-all duration-300 border-b border-white/20 pb-2"
+                   style="color:var(--text-color)"
+                   onmouseover="this.style.color='var(--accent-color)';this.style.borderColor='var(--accent-color)'"
+                   onmouseout="this.style.color='var(--text-color)';this.style.borderColor='rgba(255,255,255,0.2)'">
+                    2412919335@qq.com
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-40 text-[9px] uppercase tracking-[0.4em] opacity-30">
+            2025 LIUMUYU PORTFOLIO / ALL RIGHTS RESERVED
+        </div>
+    </section>
+
+    <!-- 作品弹窗 -->
+    <div id="project-modal" onclick="closeModal()">
+        <span class="modal-close" onclick="closeModal()">&times;</span>
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <img id="modal-image" src="" alt="Project Detail" class="w-full h-auto rounded-xl">
+        </div>
+    </div>
+
+    <script>
+        // 作品弹窗逻辑
+        function openModal(imgSrc) {
+            const modal = document.getElementById('project-modal');
+            const modalImg = document.getElementById('modal-image');
+            modalImg.src = imgSrc;
+            modal.style.display = 'block';
+            setTimeout(() => modal.classList.add('active'), 10);
+            document.body.style.overflow = 'hidden'; // 禁止滚动
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.remove('active');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.body.style.overflow = ''; // 恢复滚动
+            }, 400);
+        }
+
+        // 自定义光标
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        let mouseX = 0, mouseY = 0, fX = 0, fY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+        });
+
+        function animateFollower() {
+            fX += (mouseX - fX) * 0.15;
+            fY += (mouseY - fY) * 0.15;
+            follower.style.transform = `translate3d(${fX - 20}px, ${fY - 20}px, 0)`;
+            requestAnimationFrame(animateFollower);
+        }
+        animateFollower();
+
+        // 点击水波纹
+        document.addEventListener('mousedown', (e) => {
+            const ripple = document.createElement('div');
+            ripple.className = 'click-effect';
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+            follower.style.transform += ' scale(0.8)';
+        });
+
+        // 悬停放大光标
+        const interactables = document.querySelectorAll('a, button, .project-card, .about-item, .group, .modal-close, [onclick]');
+        interactables.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                follower.style.width = '70px';
+                follower.style.height = '70px';
+                follower.style.background = 'rgba(0, 255, 65, 0.05)';
+            });
+            el.addEventListener('mouseleave', () => {
+                follower.style.width = '40px';
+                follower.style.height = '40px';
+                follower.style.background = 'transparent';
+            });
+        });
+
+        // 滚动动画
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            window.scrollY > 80 ? nav.classList.add('scrolled') : nav.classList.remove('scrolled');
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight * 0.85) {
+                    el.classList.add('active');
+                }
+            });
+        });
+
+        // 初始化
+        window.onload = () => {
+            document.querySelectorAll('.reveal').forEach((el, i) => {
+                if (el.getBoundingClientRect().top < window.innerHeight) {
+                    setTimeout(() => el.classList.add('active'), i * 150);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
